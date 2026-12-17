@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮汐之下 · 在线阅读 — 潮汐 TIDE</title>
+<script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+<style>
+  :root{
+    --paper:#eef8f6; --paper-2:#f7fcfb; --ink:#072723; --ink-2:#0d3d37;
+    --muted:#5c807a; --mint:#5eead4; --mint-rgb:94,234,212; --teal:#12b5a4;
+    --teal-rgb:18,181,164; --cyan:#28d3ea; --cyan-rgb:40,211,234; --deep:#041c1a;
+    --line:rgba(7,39,35,.10);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:'PingFang SC','HarmonyOS Sans SC','Hiragino Sans GB','Microsoft YaHei',-apple-system,BlinkMacSystemFont,sans-serif;
+    color:var(--ink); background:var(--paper); padding-top:84px;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (max-width:767px){ body{padding-top:70px} }
+
+  .page-bg{
+    position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(880px 560px at 6% -8%, rgba(var(--mint-rgb),.42), transparent 62%),
+      radial-gradient(720px 600px at 97% 2%, rgba(var(--teal-rgb),.26), transparent 60%),
+      radial-gradient(1020px 760px at 52% 116%, rgba(var(--cyan-rgb),.18), transparent 64%),
+      linear-gradient(180deg,#f5fbfa 0%,#eaf6f4 100%);
+  }
+  .page-noise{
+    position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(rgba(7,39,35,.055) 1px,transparent 1px);
+    background-size:22px 22px;
+  }
+  .font-disp{font-family:'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif}
+  .mono{font-family:'SF Mono','Menlo','Consolas','Courier New',monospace}
+  .font-en{font-family:Georgia,'Times New Roman',serif}
+  .c-ink{color:var(--ink)} .c-ink2{color:var(--ink-2)} .c-muted{color:var(--muted)}
+  .bd-line{border-color:var(--line)}
+  .glass{background:rgba(247,252,251,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+  .card{background:rgba(255,255,255,.74);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .shadow-soft{box-shadow:0 26px 60px -34px rgba(4,28,26,.42)}
+  .zoom{overflow:hidden}
+  .zoom img{transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+  .zoom:hover img{transform:scale(1.06)}
+
+  .btn-dark{background:var(--ink);color:#eafffb;transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s,opacity .32s;cursor:pointer;border:none}
+  .btn-dark:hover{transform:translateY(-2px);box-shadow:0 18px 34px -18px rgba(4,28,26,.6)}
+  .btn-dark:disabled{opacity:.34;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn-ghost{background:rgba(255,255,255,.66);color:var(--ink-2);border:1px solid var(--line);transition:all .32s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+  .btn-ghost:hover{border-color:rgba(var(--teal-rgb),.6);background:#fff;transform:translateY(-2px)}
+  .btn-ghost:disabled{opacity:.34;cursor:not-allowed;transform:none}
+
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink-2);cursor:pointer;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+  .icon-btn:hover{border-color:rgba(var(--teal-rgb),.65);color:var(--ink);background:#fff}
+  .top-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink-2);font-size:14px;cursor:pointer;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+  .top-btn:hover{border-color:rgba(var(--teal-rgb),.65);background:#fff}
+
+  .logo-mark{position:relative;display:inline-block;width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--mint),var(--cyan));transform:rotate(45deg);box-shadow:0 6px 16px -6px rgba(var(--teal-rgb),.8)}
+  .logo-mark::after{content:'';position:absolute;inset:6px;border-radius:3px;background:var(--ink)}
+
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:40}
+  .progress-track{height:3px;background:rgba(7,39,35,.08)}
+  #progressBar{height:100%;width:0%;background:linear-gradient(90deg,var(--mint),var(--cyan));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+  #readerBody p{font-size:var(--rd-fs);line-height:var(--rd-lh);margin:0 0 1.05em;text-indent:2em;color:var(--ink-2);letter-spacing:.01em}
+  #readerBody p:last-child{margin-bottom:0}
+  .page-in{animation:pageIn .52s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes pageIn{ from{opacity:.93;transform:translateY(9px)} to{opacity:1;transform:none} }
+  .fade-up{animation:fadeUp .72s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes fadeUp{ from{opacity:.94;transform:translateY(14px)} to{opacity:1;transform:none} }
+  .rule-soft{height:1px;background:linear-gradient(90deg,transparent,rgba(var(--teal-rgb),.55),transparent)}
+
+  .drawer{position:fixed;top:0;bottom:0;right:0;z-index:60;width:min(420px,90vw);transform:translateX(104%);visibility:hidden;transition:transform .46s cubic-bezier(.2,.8,.2,1),visibility .46s;display:flex;flex-direction:column}
+  .drawer.open{transform:none;visibility:visible}
+  .scrim{position:fixed;inset:0;z-index:50;background:rgba(4,28,26,.34);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .4s}
+  .scrim.open{opacity:1;pointer-events:auto}
+
+  .chap-item{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 14px;border-radius:16px;border:1px solid transparent;background:transparent;cursor:pointer;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+  .chap-item:hover{background:rgba(var(--mint-rgb),.16);border-color:rgba(var(--teal-rgb),.35)}
+  .chap-item[aria-current="true"]{background:rgba(var(--mint-rgb),.26);border-color:rgba(var(--teal-rgb),.6)}
+
+  .pill{display:inline-flex;align-items:center;justify-content:center;min-width:58px;padding:8px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.66);color:var(--muted);font-size:13px;cursor:pointer;transition:all .3s cubic-bezier(.2,.8,.2,1)}
+  .pill:hover{border-color:rgba(var(--teal-rgb),.6);color:var(--ink)}
+  .pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#eafffb;font-weight:600}
+
+  .reaction{display:flex;flex-direction:column;align-items:center;gap:7px;padding:13px 20px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.66);cursor:pointer;transition:all .32s cubic-bezier(.2,.8,.2,1)}
+  .reaction:hover{border-color:rgba(var(--teal-rgb),.6);transform:translateY(-3px)}
+  .reaction[aria-pressed="true"]{border-color:rgba(var(--teal-rgb),.85);background:rgba(var(--mint-rgb),.22)}
+  .reaction svg{color:var(--muted);transition:color .3s}
+  .reaction[aria-pressed="true"] svg{color:var(--teal)}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,18px);z-index:80;padding:12px 22px;border-radius:14px;background:rgba(4,28,26,.92);color:#eafffb;font-size:14px;opacity:0;pointer-events:none;transition:opacity .36s,transform .36s cubic-bezier(.2,.8,.2,1)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  #toTop{position:fixed;right:22px;bottom:26px;z-index:30;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1);transform:translateY(12px)}
+  #toTop.show{opacity:1;pointer-events:auto;transform:none}
+</style>
+</head>
+<body>
+
+<div class="page-bg"></div>
+<div class="page-noise"></div>
+
+<!-- ══════════ 顶栏 ══════════ -->
+<header class="topbar glass border-b bd-line">
+  <div class="max-w-[1160px] mx-auto px-5 md:px-8 h-[80px] flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 md:gap-4 min-w-0">
+      <span class="logo-mark shrink-0"></span>
+      <div class="flex items-baseline gap-2 shrink-0">
+        <span class="font-disp text-[19px] md:text-[21px] tracking-[.14em] c-ink">潮汐</span>
+        <span class="mono text-[10px] tracking-[.3em] c-muted hidden sm:inline">TIDE</span>
+      </div>
+      <span class="hidden md:block w-px h-6 bg-[var(--line)]"></span>
+      <div class="hidden md:flex items-center gap-2.5 min-w-0">
+        <span class="font-disp text-[16px] c-ink2 shrink-0">潮汐之下</span>
+        <span class="text-[12px] c-muted truncate" id="topChapter">第一章 退潮时分</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 md:gap-3">
+      <button class="top-btn hidden sm:inline-flex" id="btnBook" type="button">
+        <svg class="w-[16px] h-[16px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        作品页
+      </button>
+      <button class="icon-btn" id="btnToc" type="button" aria-label="打开目录" aria-expanded="false">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSet" type="button" aria-label="阅读设置" aria-expanded="false">
+        <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14"/><circle cx="9.5" cy="6" r="2"/><path d="M5 12h14"/><circle cx="15" cy="12" r="2"/><path d="M5 18h14"/><circle cx="11" cy="18" r="2"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="progress-track"><div id="progressBar"></div></div>
+</header>
+
+<main class="max-w-[1160px] mx-auto px-5 md:px-8 pb-10">
+
+  <!-- ══════════ 作品信息条 ══════════ -->
+  <section class="fade-up mt-8 md:mt-12 card shadow-soft rounded-[26px] p-5 md:p-7">
+    <div class="grid gap-5 md:gap-7 md:grid-cols-[132px_1fr_196px] items-start">
+      <div class="w-[104px] md:w-[132px] shrink-0 zoom rounded-[16px] shadow-soft mx-auto md:mx-0"
+           style="background:linear-gradient(150deg,#cdefe8,#a9e7dd 55%,#7fd8ee)">
+        <img src="http://img2.baidu.com/it/u=2265429597,2504308575&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=JPEG?w=500&amp;h=611"
+             alt="《潮汐之下》书籍封面" loading="lazy" onerror="this.style.visibility='hidden'"
+             class="w-full h-[142px] md:h-[176px] object-cover rounded-[16px]">
+      </div>
+
+      <div class="min-w-0">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="mono text-[11px] tracking-[.2em] px-2.5 py-1 rounded-md" style="background:rgba(var(--mint-rgb),.3);color:var(--ink)">连载中</span>
+          <span class="text-[12px] c-muted">科幻 · 悬疑 · 近未来</span>
+        </div>
+        <h1 class="font-disp text-[30px] md:text-[44px] leading-[1.12] mt-3 c-ink tracking-[.02em]">潮汐之下</h1>
+        <p class="text-[15px] md:text-[16px] mt-2 c-muted">林砚 · 著<span class="mx-2 opacity-40">/</span>2026 年冬</p>
+        <p class="text-[15px] md:text-[16px] leading-[1.75] mt-4 c-ink2 max-w-[560px]">
+          海平面上升三十年后重建的滨海城市澄港，每天退潮时，滩涂上都会浮出一层不属于这个时代的青绿色。气象员沈砚从一条不在预设里的潮位曲线开始，一路走到水下三十七米的台阶前。
+        </p>
+        <div class="flex flex-wrap gap-2 mt-5">
+          <span class="text-[12px] px-3 py-1.5 rounded-full bd-line border" style="color:var(--ink-2)">近未来</span>
+          <span class="text-[12px] px-3 py-1.5 rounded-full bd-line border" style="color:var(--ink-2)">悬疑推理</span>
+          <span class="text-[12px] px-3 py-1.5 rounded-full bd-line border" style="color:var(--ink-2)">海洋设定</span>
+          <span class="text-[12px] px-3 py-1.5 rounded-full bd-line border" style="color:var(--ink-2)">硬科幻</span>
+        </div>
+      </div>
+
+      <div class="md:border-l md:bd-line md:pl-7 flex md:flex-col gap-6 md:gap-5 items-center md:items-stretch flex-wrap">
+        <div class="flex md:block gap-6 md:gap-0 items-center">
+          <div>
+            <p class="mono text-[11px] tracking-[.18em] c-muted">正文</p>
+            <p class="font-en text-[22px] md:text-[26px] c-ink leading-none mt-1.5"><span id="statWords">3600</span><span class="text-[13px] c-muted ml-1">字</span></p>
+          </div>
+          <div class="md:mt-5">
+            <p class="mono text-[11px] tracking-[.18em] c-muted">章节</p>
+            <p class="font-en text-[22px] md:text-[26px] c-ink leading-none mt-1.5"><span id="statChaps">6</span><span class="text-[13px] c-muted ml-1">章</span></p>
+          </div>
+          <div class="md:mt-5">
+            <p class="mono text-[11px] tracking-[.18em] c-muted">在读</p>
+            <p class="font-en text-[22px] md:text-[26px] c-ink leading-none mt-1.5">12.4<span class="text-[13px] c-muted ml-1">万</span></p>
+          </div>
+        </div>
+        <button class="btn-dark w-full mt-1 px-5 py-3 rounded-[14px] text-[14px] font-medium" id="btnFollow" type="button" aria-pressed="false">＋ 追更本书</button>
+      </div>
+    </div>
+  </section>
+  <!-- ══════════ 章节阅读 ══════════ -->
+  <section class="fade-up mt-10 md:mt-14">
+    <div class="grid gap-4 md:gap-8 md:grid-cols-[1fr_auto] items-end">
+      <div class="relative pt-8 md:pt-11">
+        <span class="font-en absolute top-0 left-[-4px] text-[70px] md:text-[104px] leading-none select-none pointer-events-none" id="chNo" style="color:rgba(var(--teal-rgb),.14)">01</span>
+        <p class="mono text-[11px] tracking-[.24em] c-muted relative" id="chLabel">第一章 · 共 6 章</p>
+        <h2 class="font-disp text-[27px] md:text-[38px] leading-[1.16] c-ink mt-2.5 relative" id="chTitle">退潮时分</h2>
+      </div>
+      <div class="flex md:flex-col gap-5 md:gap-2.5 md:text-right md:items-end">
+        <p class="text-[12px] c-muted">本章 <span class="c-ink2" id="chWords">约 640 字</span></p>
+        <p class="text-[12px] c-muted">更新 <span class="c-ink2" id="chTime">2026-12-09</span></p>
+        <p class="text-[12px] c-muted">阅读 <span class="c-ink2" id="chViews">1.8 万</span></p>
+      </div>
+    </div>
+
+    <figure class="mt-6 md:mt-8 relative rounded-[22px] overflow-hidden zoom" style="background:linear-gradient(140deg,#bfeade,#8fdfe8)">
+      <img id="chBanner" src="http://img2.baidu.com/it/u=1278396385,2918692981&amp;fm=253&amp;fmt=auto&amp;app=120&amp;f=JPEG?w=1422&amp;h=800"
+           alt="本章场景插图" loading="lazy" onerror="this.style.visibility='hidden'"
+           class="w-full h-[186px] md:h-[286px] object-cover">
+      <figcaption class="absolute inset-0 pointer-events-none" style="background:linear-gradient(180deg,rgba(4,28,26,.05),rgba(4,28,26,.66))"></figcaption>
+      <div class="absolute left-5 right-5 bottom-4 md:left-8 md:bottom-7 flex items-end justify-between gap-4">
+        <p class="font-disp text-[15px] md:text-[20px] text-white tracking-[.04em]" id="bannerCap">第一章 · 退潮时分</p>
+        <p class="mono text-[10px] md:text-[11px] tracking-[.2em] text-white/70 hidden sm:block">CHENGANG · 03:47</p>
+      </div>
+    </figure>
+
+    <!-- 阅读卡片 -->
+    <div id="reader" class="reader mx-auto mt-8 md:mt-10 p-6 md:p-12 lg:p-14" style="max-width:620px">
+      <div class="flex items-center gap-3 mb-7">
+        <span class="w-[7px] h-[7px] rounded-sm shrink-0" style="background:linear-gradient(135deg,var(--mint),var(--cyan))"></span>
+        <span class="mono text-[11px] tracking-[.18em] c-muted" id="pageLabel">第 1 / 17 页</span>
+        <span class="rule-soft flex-1"></span>
+      </div>
+      <div id="readerBody">
+        <p>澄港的潮水每天退两次。退到最低处，滩涂上会浮出薄薄一层盐霜，像谁在一夜之间撒了满地碎银。</p>
+        <p>沈砚那天值夜班。凌晨三点四十，他坐在气象塔顶层的观测室里，看见潮位仪的读数停在了一条他从未见过的曲线上。</p>
+        <p>数字还在往下掉，比历史最低值低了七厘米。系统没有报警——报警阈值是人设的，而这条曲线不在任何人的预设里。</p>
+        <p>他推开窗。海风灌进来，带着一种奇怪的气味：金属被海水泡久了的味道。</p>
+        <p>滩涂上有光。不是渔火，也不是航标灯，是一种从地面往上渗的、极淡的青绿色，像退潮时被留在沙里的某种东西正在呼吸。</p>
+      </div>
+    </div>
+
+    <!-- 翻页控件 -->
+    <div class="max-w-[720px] mx-auto mt-6 md:mt-8 grid grid-cols-2 md:grid-cols-[1fr_auto_1fr] gap-3 md:gap-4 items-stretch">
+      <button class="btn-ghost rounded-[16px] px-5 py-4 flex flex-col items-start text-left" id="prevPage" type="button">
+        <span class="mono text-[10px] tracking-[.2em] c-muted">PREV</span>
+        <span class="text-[15px] font-medium mt-1 c-ink">上一页</span>
+      </button>
+      <div class="hidden md:flex flex-col items-center justify-center px-6 rounded-[16px]" style="background:rgba(var(--mint-rgb),.2)">
+        <p class="font-en text-[24px] leading-none c-ink"><span id="pageNow">1</span><span class="text-[14px] c-muted"> / </span><span id="pageTotal" class="text-[18px]">17</span></p>
+        <p class="mono text-[10px] tracking-[.18em] c-muted mt-2" id="pageInChap">CH 1 · PAGE 1/3</p>
+      </div>
+      <button class="btn-dark rounded-[16px] px-5 py-4 flex flex-col items-end text-right" id="nextPage" type="button">
+        <span class="mono text-[10px] tracking-[.2em] opacity-70">NEXT</span>
+        <span class="text-[15px] font-medium mt-1">下一页</span>
+      </button>
+    </div>
+    <p class="text-center text-[12px] c-muted mt-3">也可以用键盘的 <span class="mono c-ink2">←</span> <span class="mono c-ink2">→</span> <span class="mono c-ink2">↑</span> <span class="mono c-ink2">↓</span> 翻页</p>
+
+    <!-- 章末互动 -->
+    <div class="mt-10 md:mt-14">
+      <div class="flex items-center gap-4 max-w-[520px] mx-auto">
+        <span class="rule-soft flex-1"></span>
+        <span class="mono text-[11px] tracking-[.26em] c-muted">本章完</span>
+        <span class="rule-soft flex-1"></span>
+      </div>
+      <div class="flex items-center justify-center gap-3 md:gap-5 mt-6 flex-wrap">
+        <button class="reaction" id="btnLike" type="button" aria-pressed="false">
+          <svg class="w-[20px] h-[20px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.6-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.6C19 15.4 12 20 12 20Z"/></svg>
+          <span class="text-[12px] c-muted"><span class="mono c-ink2" id="likeCount">12.4k</span> 点赞</span>
+        </button>
+        <button class="reaction" id="btnFav" type="button" aria-pressed="false">
+          <svg class="w-[20px] h-[20px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.2L6 21V3Z"/></svg>
+          <span class="text-[12px] c-muted"><span class="mono c-ink2" id="favCount">8321</span> 收藏</span>
+        </button>
+        <button class="reaction" id="btnBoost" type="button">
+          <svg class="w-[20px] h-[20px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13h6l-1 8 8-10h-6l1-8Z"/></svg>
+          <span class="text-[12px] c-muted"><span class="mono c-ink2" id="boostCount">2140</span> 催更</span>
+        </button>
+        <button class="reaction" id="btnTip" type="button">
+          <svg class="w-[20px] h-[20px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4l2.5 2"/></svg>
+          <span class="text-[12px] c-muted">打赏</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 下一章 -->
+    <div class="mt-10 md:mt-14 card rounded-[22px] p-5 md:p-6 grid gap-5 md:grid-cols-[132px_1fr_auto] items-center" id="nextCard">
+      <div class="w-full md:w-[132px] zoom rounded-[14px] shadow-soft h-[104px] md:h-[86px]" style="background:linear-gradient(140deg,#cdefe8,#8adbe8)">
+        <img id="nextThumb" src="http://img1.baidu.com/it/u=2833551938,1937396493&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=JPEG?w=749&amp;h=500"
+             alt="下一章插图" loading="lazy" onerror="this.style.visibility='hidden'"
+             class="w-full h-[104px] md:h-[86px] object-cover rounded-[14px]">
+      </div>
+      <div class="min-w-0">
+        <p class="mono text-[11px] tracking-[.22em] c-muted">下一章</p>
+        <h3 class="font-disp text-[19px] md:text-[22px] c-ink mt-2" id="nextTitle">第二章 灯塔不亮</h3>
+        <p class="text-[15px] leading-[1.7] c-muted mt-2 line-clamp-2" id="nextDesc">白鲸角灯塔立在澄港最东边的礁石上，一百二十年，从没有熄过。</p>
+      </div>
+      <button class="btn-ghost rounded-[14px] px-5 py-3 text-[14px] font-medium whitespace-nowrap w-full md:w-auto" id="btnNextChap" type="button">开始阅读 →</button>
+    </div>
+  </section>
+</main>
+
+<footer class="mt-16 md:mt-24 border-t bd-line" style="background:linear-gradient(180deg,rgba(255,255,255,.56),rgba(4,28,26,.05))">
+  <div class="max-w-[1160px] mx-auto px-5 md:px-8 py-10 md:py-14">
+    <div class="flex items-end justify-between gap-6 flex-wrap">
+      <div>
+        <p class="mono text-[10px] tracking-[.3em] c-muted">YOU MAY ALSO LIKE</p>
+        <h3 class="font-disp text-[24px] md:text-[30px] c-ink mt-2.5">同类型的作品</h3>
+      </div>
+      <p class="text-[15px] c-muted max-w-[420px] leading-[1.8]">
+        澄港的故事还在继续。下面几本同样写海、写夜、写守灯人的书，或许也合你的口味。
+      </p>
+    </div>
+
+    <div class="grid gap-4 md:gap-6 md:grid-cols-3 mt-7 md:mt-9">
+      <article class="card rounded-[20px] overflow-hidden shadow-soft">
+        <div class="zoom h-[170px] md:h-[198px]" style="background:linear-gradient(150deg,#cdefe8,#8adbe8)">
+          <img src="http://img1.baidu.com/it/u=2470568907,1641721056&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=JPEG?w=500&amp;h=673"
+               alt="《退潮之后》封面" loading="lazy" onerror="this.style.visibility='hidden'"
+               class="w-full h-[170px] md:h-[198px] object-cover">
+        </div>
+        <div class="p-4 md:p-5">
+          <h4 class="font-disp text-[17px] c-ink">退潮之后</h4>
+          <p class="text-[12px] c-muted mt-2">都市 · 情感 · 6.2 万字</p>
+        </div>
+      </article>
+      <article class="card rounded-[20px] overflow-hidden shadow-soft">
+        <div class="zoom h-[170px] md:h-[198px]" style="background:linear-gradient(150deg,#c4e6f0,#7fd8ee)">
+          <img src="http://img0.baidu.com/it/u=997528422,1317935345&amp;fm=253&amp;fmt=auto&amp;app=120&amp;f=JPEG?w=500&amp;h=625"
+               alt="《深蓝回声》封面" loading="lazy" onerror="this.style.visibility='hidden'"
+               class="w-full h-[170px] md:h-[198px] object-cover">
+        </div>
+        <div class="p-4 md:p-5">
+          <h4 class="font-disp text-[17px] c-ink">深蓝回声</h4>
+          <p class="text-[12px] c-muted mt-2">科幻 · 深海 · 14.8 万字</p>
+        </div>
+      </article>
+      <article class="card rounded-[20px] overflow-hidden shadow-soft">
+        <div class="zoom h-[170px] md:h-[198px]" style="background:linear-gradient(150deg,#bfeade,#9fe8d6)">
+          <img src="http://img1.baidu.com/it/u=1364029541,1770409245&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=JPEG?w=500&amp;h=791"
+               alt="《灯塔守夜人》封面" loading="lazy" onerror="this.style.visibility='hidden'"
+               class="w-full h-[170px] md:h-[198px] object-cover">
+        </div>
+        <div class="p-4 md:p-5">
+          <h4 class="font-disp text-[17px] c-ink">灯塔守夜人</h4>
+          <p class="text-[12px] c-muted mt-2">悬疑 · 沿海 · 9.4 万字</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="rule-soft my-9 md:my-12"></div>
+
+    <div class="flex items-center justify-between gap-5 flex-wrap">
+      <div class="flex items-center gap-3">
+        <span class="logo-mark shrink-0"></span>
+        <span class="font-disp text-[17px] tracking-[.12em] c-ink">潮汐</span>
+        <span class="mono text-[10px] tracking-[.28em] c-muted">TIDE · READING</span>
+      </div>
+      <p class="text-[12px] c-muted">© 2026 潮汐 TIDE 在线阅读 · 本页为阅读版式演示，人物与情节均为虚构</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════ 目录抽屉 ══════════ -->
+<div class="drawer glass border-l bd-line" id="tocDrawer" role="dialog" aria-modal="true" aria-label="章节目录">
+  <div class="flex items-start justify-between gap-4 px-5 md:px-6 py-5 border-b bd-line">
+    <div>
+      <p class="mono text-[10px] tracking-[.28em] c-muted">CONTENTS</p>
+      <p class="font-disp text-[20px] c-ink mt-1.5">章节目录</p>
+    </div>
+    <button class="icon-btn" id="btnTocClose" type="button" aria-label="关闭目录">
+      <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="flex-1 overflow-y-auto px-3 md:px-4 py-4" id="tocList"></div>
+  <div class="px-5 md:px-6 py-4 border-t bd-line flex items-center justify-between gap-4">
+    <p class="text-[12px] c-muted">共 <span class="font-en c-ink2" id="tocPages">17</span> 页 · 约 <span class="font-en c-ink2" id="tocWords">3600</span> 字</p>
+    <button class="btn-ghost rounded-[12px] px-4 py-2 text-[13px]" id="btnRestart" type="button">从第一章读起</button>
+  </div>
+</div>
+
+<!-- ══════════ 阅读设置 ══════════ -->
+<div class="drawer glass border-l bd-line" id="setDrawer" role="dialog" aria-modal="true" aria-label="阅读设置">
+  <div class="flex items-start justify-between gap-4 px-5 md:px-6 py-5 border-b bd-line">
+    <div>
+      <p class="mono text-[10px] tracking-[.28em] c-muted">READING</p>
+      <p class="font-disp text-[20px] c-ink mt-1.5">阅读设置</p>
+    </div>
+    <button class="icon-btn" id="btnSetClose" type="button" aria-label="关闭阅读设置">
+      <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="flex-1 overflow-y-auto px-5 md:px-6 py-6 space-y-8">
+    <div>
+      <p class="mono text-[10px] tracking-[.26em] c-muted">FONT SIZE</p>
+      <p class="text-[15px] font-medium c-ink2 mt-2">正文字号</p>
+      <div class="flex flex-wrap gap-2 mt-3.5">
+        <button class="pill" type="button" data-fs="sm" aria-pressed="false">小</button>
+        <button class="pill" type="button" data-fs="md" aria-pressed="true">标准</button>
+        <button class="pill" type="button" data-fs="lg" aria-pressed="false">大</button>
+        <button class="pill" type="button" data-fs="xl" aria-pressed="false">特大</button>
+      </div>
+    </div>
+    <div>
+      <p class="mono text-[10px] tracking-[.26em] c-muted">LINE HEIGHT</p>
+      <p class="text-[15px] font-medium c-ink2 mt-2">行距</p>
+      <div class="flex flex-wrap gap-2 mt-3.5">
+        <button class="pill" type="button" data-lh="tight" aria-pressed="false">紧凑</button>
+        <button class="pill" type="button" data-lh="mid" aria-pressed="true">标准</button>
+        <button class="pill" type="button" data-lh="loose" aria-pressed="false">宽松</button>
+      </div>
+    </div>
+    <div>
+      <p class="mono text-[10px] tracking-[.26em] c-muted">COLUMN WIDTH</p>
+      <p class="text-[15px] font-medium c-ink2 mt-2">正文宽度</p>
+      <div class="flex flex-wrap gap-2 mt-3.5">
+        <button class="pill" type="button" data-w="narrow" aria-pressed="true">窄幅</button>
+        <button class="pill" type="button" data-w="wide" aria-pressed="false">宽幅</button>
+      </div>
+    </div>
+    <div class="rounded-[16px] p-4" style="background:rgba(var(--mint-rgb),.2)">
+      <p class="text-[13px] leading-[1.8] c-ink2">
+        每页固定 5 段，翻到页末自动接续下一章。设置保存后即时生效，可随时回到标准值。
+      </p>
+      <button class="btn-ghost rounded-[12px] px-4 py-2 text-[13px] mt-3" id="btnReset" type="button">恢复默认</button>
+    </div>
+  </div>
+</div>
+
+<button id="toTop" class="icon-btn shadow-soft" type="button" aria-label="回到顶部">
+  <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg>
+</button>
+
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ══════════ 作品数据 ══════════ */
+const PAGE_SIZE = 5;
+const CHAPTERS = [
+  {
+    no: "第一章", title: "退潮时分", time: "2026-12-09 04:20", views: "1.8 万",
+    banner: "http://img2.baidu.com/it/u=1278396385,2918692981&fm=253&fmt=auto&app=120&f=JPEG?w=1422&h=800",
+    paras: [
+      "澄港的潮水每天退两次。退到最低处，滩涂上会浮出薄薄一层盐霜，像谁在一夜之间撒了满地碎银。",
+      "沈砚那天值夜班。凌晨三点四十，他坐在气象塔顶层的观测室里，看见潮位仪的读数停在了一条他从未见过的曲线上。",
+      "数字还在往下掉，比历史最低值低了七厘米。系统没有报警——报警阈值是人设的，而这条曲线不在任何人的预设里。",
+      "他推开窗。海风灌进来，带着一种奇怪的气味：金属被海水泡久了的味道。",
+      "滩涂上有光。不是渔火，也不是航标灯，是一种从地面往上渗的、极淡的青绿色，像退潮时被留在沙里的某种东西正在呼吸。",
+      "沈砚盯着那片光看了四分钟，然后做了一件他从没做过的事：把值班记录本翻到最后一页，写下了一行不属于记录格式的字。",
+      "「三点四十七分，滩面发光。范围约三百米。非生物光。」",
+      "他写完，又觉得荒唐，拿起笔想划掉。笔尖悬在纸上，那片光忽然向上跳了一下，像有人在水底把一盏灯举高。",
+      "楼下传来脚步声。值班的老陈上来接班，一进门就问海里是不是出了什么事——他说自己养在桶里的两条鱼全浮到了水面，翻着肚子，一动不动。",
+      "沈砚没回答。他把记录本合上，扣好，塞进外套内袋，那个动作比他平时收拾东西要认真得多。",
+      "下楼时，他回头看了一眼窗外的海。光已经散了，滩涂重新变成一片安静的灰。但他知道，明天退潮的时候，它还会再亮一次。"
+    ]
+  },
+  {
+    no: "第二章", title: "灯塔不亮", time: "2026-12-11 21:05", views: "1.5 万",
+    banner: "http://img1.baidu.com/it/u=2833551938,1937396493&fm=253&fmt=auto&app=138&f=JPEG?w=749&h=500",
+    paras: [
+      "白鲸角灯塔立在澄港最东边的礁石上，一百二十年，从没有熄过。哪怕台风天，守塔人也踩着湿滑的铁梯上去换灯泡。",
+      "第二天夜里，灯灭了。",
+      "守塔的是周姨，六十出头，在灯塔上待了二十九年。凌晨她给港务局打电话，声音很稳：「灯不亮，不是我关的。」",
+      "维修队凌晨五点上去，检查了线路、发电机、灯泡、光敏元件。全部正常。灯泡是亮的，光却出不了窗口。",
+      "「什么叫光出不了窗口。」值班员追问。",
+      "周姨指着灯室外面。玻璃罩干干净净，能看见里面的钨丝烧得发红，一圈光晕收在罩子里，像被什么看不见的东西兜住了。",
+      "沈砚是下午到的。他把手电贴在玻璃上照了一圈，光同样出不去。玻璃外面没有任何涂层，摸上去也不凉。",
+      "他在礁石上蹲下来。退潮线以下，石头表面有一层和昨夜滩涂上一样的浅青，薄得几乎看不出来，沿着礁石的裂缝一直延伸进水里。",
+      "周姨站在他身后，忽然说：「前天夜里，我听见海里有响动。不是浪，是像有人在下面推门。」",
+      "沈砚抬头看她。她的表情很平常，像在说一件早就发生过很多次的事。",
+      "那天夜里，灯塔依然不亮。但澄港所有靠海的窗户上，都反出了一层极淡的青绿色。"
+    ]
+  },
+  {
+    no: "第三章", title: "水下三十七米", time: "2026-12-13 19:40", views: "1.3 万",
+    banner: "http://img0.baidu.com/it/u=649569481,2230265122&fm=253&fmt=auto&app=120&f=JPEG?w=1138&h=800",
+    paras: [
+      "澄港的航道图挂在港务局二楼走廊尽头，一米六高，画满等深线和暗礁标记。有一块被红笔圈出来的区域，标注写着「37m，勿锚泊」。",
+      "沈砚查过档案。这个标注是七十年前加的，原因一栏空着。",
+      "潜水队的下潜申请批下来用了三天。队长姓孟，是个话很少的中年人，只在出发前问了一句：「你要找什么。」",
+      "沈砚说不知道。孟队长点点头，像是听见了一个可以接受的答案。",
+      "下潜到三十米的时候，水的颜色开始变。不是变暗，是变清——清得像一块玻璃，能看见很远的地方。",
+      "三十七米。底是平的。不是沙，是整块铺开的、带规则的灰色平面，接缝笔直，一直往视线之外延伸。",
+      "孟队长的手电扫过去，那片平面上没有任何附着物：没有藻，没有贝，连淤泥都没有，像昨天才铺好的。",
+      "沈砚伸手碰了一下。凉的，不滑，硬得像玻璃，敲一下有很轻的回音，从水底一直爬到胸口。",
+      "他们沿着平面往前游了大约五十米，看见一个长方形的开口，边缘有台阶，一级一级往下，通向更深处。开口里没有水，是干的。",
+      "孟队长做了个上浮的手势。沈砚跟着他往上游，回头时看见开口里的黑暗动了一下——不是水流，是像有什么东西在里面，翻转了身体。",
+      "上岸后两人都没说话。孟队长把氧气瓶卸下来，坐在堤上抽了一支烟，烟灰掉在脚边，被风吹进海里。"
+    ]
+  },
+  {
+    no: "第四章", title: "潮汐表上的第七行", time: "2026-12-15 07:30", views: "1.2 万",
+    banner: "http://img0.baidu.com/it/u=439610868,3511347370&fm=253&fmt=auto&app=138&f=JPEG?w=750&h=500",
+    paras: [
+      "澄港人信潮汐表，比信天气预报还准。表印在港口大厅的墙上，一天两行，涨落各一，一排数字，几十年没变过格式。",
+      "沈砚发现第七行的时候是清早。那天表上多了一行，夹在午夜和清晨之间，时间写着「04:12」。",
+      "港口的人来来往往，没人多看一眼。他问了大厅的登记员，对方查了台账，说这一行不是他们打的，印表机昨天就坏了。",
+      "他拍下那行字，放大看。数字的墨色比别的行新，边缘却已经发黄，像在墙上待了很多年。",
+      "按照那一行，潮水会在四点十二分退到负一米，然后停住，不回涨，直到十八点整。",
+      "沈砚去看了。四点十二分，海面开始往下退，退到礁石根部，停了。整个白天，海就停在那个高度，一动不动，像被谁按住了。",
+      "下午三点，有个孩子跑到滩涂上。他在那片湿沙里挖出了一样东西：一只铁皮盒子，锈得像一朵花，锁扣是好的。",
+      "盒子交到港务局。打开时里面只有一张纸，折了四折。纸上的字是手写的，笔画很重：「下一次涨潮，请把门关上。」",
+      "落款的日期是七十年前的今天。",
+      "那天夜里，沈砚把这张纸和值班记录本一起锁进了抽屉。他第一次开始怀疑，退潮露出的不是埋着的东西，而是本来就该在水下的东西，暂时被放了出来。"
+    ]
+  },
+  {
+    no: "第五章", title: "回到岸上的人", time: "2026-12-16 20:15", views: "1.6 万",
+    banner: "http://pic.rmb.bdstatic.com/bjh/bc117e355901/250617/57ea9b6907839000947892db20126802.jpeg",
+    paras: [
+      "孟队长第二次下水时带了三个人，回来时只剩两个。",
+      "少的那个叫许阳，二十四岁，入队第二年。他最后出现在画面里的位置，是那个长方形开口的台阶上，正往下走。",
+      "监控录像到那一帧就白了。之后的四十分钟什么都没有，再恢复时，镜头里是空的，只剩水纹和一片青绿色。",
+      "搜救持续了两天。第三天清晨，许阳自己走上了岸。",
+      "他浑身干着。靴子、衣服、头发，全干着，像从没下过水。他走到堤口，坐下来，问人要了一杯热水，喝了一半，然后睡着了。",
+      "醒来后他说不清楚。他只记得往下走，走了很多级台阶，台阶上不长草，也不滑；再往下，有一个亮着的房间，房间里有很多人，都在安静地做各自的事，没有人看他。",
+      "他说他问过他们话。有人回答了，用他能听懂的语言，但醒过来就想不起来内容。",
+      "医生检查了三天，各项指标正常。第四天他出院，回队里办手续，队里没让他再下水。",
+      "沈砚去找他，是在一家临海的茶馆。许阳听他说完，只讲了一句：「你别找门了，它在找能走进去的人。」",
+      "那天茶馆的窗开着，海面很平。沈砚注意到，窗玻璃上有一层极淡的青绿色，随着他说话的声音一起一伏。",
+      "他忽然明白，那些光不是被海水冲上来的。它们在岸上已经待了很久。"
+    ]
+  },
+  {
+    no: "第六章", title: "下一次涨潮", time: "2026-12-17 03:10", views: "9,700",
+    banner: "http://img0.baidu.com/it/u=1639578241,1062163476&fm=253&fmt=auto&app=138&f=JPEG?w=707&h=500",
+    paras: [
+      "潮汐表上那一行「04:12」在第六天消失了。印表机修好了，表恢复成一天两行，端端正正。",
+      "但海水没有回来。停在负一米的高度上，一天，两天，三天。滩涂越来越干，晒出一片雪白的盐。",
+      "澄港的渔民先是不敢出海，后来是不愿出海。船停在港里，缆绳松松地垂着，像在等一个不会来的浪。",
+      "第七天凌晨，沈砚又上了气象塔。读数已经跌到负一米四，还在往下走。他把值班记录本摊在桌上，翻到最后一页。",
+      "那一行「三点四十七分，滩面发光」下面，多了一行他确定自己没写过的字：「第四十七次。」",
+      "他抬头。窗外的海已经不是海了，是一片往下倾斜的、铺着灰色平面的滩。极远处，有台阶。",
+      "四点十二分，海面开始动。不是浪，是从深处往上涨的一整片，平的，缓慢的，精确的，像一块被谁抬起来的地板。",
+      "水漫过礁石，漫过灯塔的梯脚，漫过第一道堤。港务局的大喇叭开始喊撤离，声音在海面上飘得很远。",
+      "沈砚没有走。他把记录本合上，扣好，塞进外套内袋——和第一次一样的动作，只是这一次，他知道自己拿的是什么。",
+      "涨到第七级台阶的时候，他看见水面下浮起一层极淡的青绿色，从远处的开口一直铺到堤脚，像一条路。",
+      "他走下去，水没到膝盖。身后有人喊他的名字，他没有回头。",
+      "第二天早上，澄港的潮又按表退了。滩涂上什么都没有。记录本放在气象塔的桌上，摊开在最后一页，上面只有两个字：「关门。」"
+    ]
+  }
+];
+/* ══════════ 状态 ══════════ */
+const S = { c: 0, p: 0, fs: "md", lh: "mid", w: "narrow", liked: false, faved: false, followed: false, boosted: 2140, faves: 8321 };
+const FS = { sm: "15px", md: "17px", lg: "19px", xl: "21px" };
+const LH = { tight: "1.72", mid: "1.95", loose: "2.2" };
+const WD = { narrow: "620px", wide: "840px" };
+
+function $(id) { return document.getElementById(id); }
+function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+function pagesOf(i) { return Math.ceil(CHAPTERS[i].paras.length / PAGE_SIZE); }
+function totalPages() { var n = 0; for (var i = 0; i < CHAPTERS.length; i++) n += pagesOf(i); return n; }
+function globalPage(c, p) { var n = p; for (var i = 0; i < c; i++) n += pagesOf(i); return n + 1; }
+function wordsOf(i) { return CHAPTERS[i].paras.join("").replace(/\s/g, "").length; }
+function totalWords() { var n = 0; for (var i = 0; i < CHAPTERS.length; i++) n += wordsOf(i); return n; }
+
+/* ══════════ 渲染 ══════════ */
+function render(animate) {
+  var ch = CHAPTERS[S.c];
+  var from = S.p * PAGE_SIZE;
+  var slice = ch.paras.slice(from, from + PAGE_SIZE);
+  var gp = globalPage(S.c, S.p);
+  var tp = totalPages();
+  var inChap = pagesOf(S.c);
+
+  $("topChapter").textContent = ch.no + " " + ch.title;
+  $("chNo").textContent = pad2(S.c + 1);
+  $("chLabel").textContent = ch.no + " · 共 " + CHAPTERS.length + " 章";
+  $("chTitle").textContent = ch.title;
+  $("chWords").textContent = "约 " + wordsOf(S.c) + " 字";
+  $("chTime").textContent = ch.time.slice(0, 10);
+  $("chViews").textContent = ch.views;
+  $("bannerCap").textContent = ch.no + " · " + ch.title;
+
+  var banner = $("chBanner");
+  if (banner.getAttribute("src") !== ch.banner) { banner.style.visibility = ""; banner.setAttribute("src", ch.banner); }
+
+  var body = $("readerBody");
+  body.innerHTML = slice.map(function (t) { return "<p>" + t + "</p>"; }).join("");
+  if (animate !== false) {
+    body.classList.remove("page-in");
+    void body.offsetWidth;
+    body.classList.add("page-in");
+  }
+
+  $("pageLabel").textContent = "第 " + gp + " / " + tp + " 页";
+  $("pageNow").textContent = gp;
+  $("pageTotal").textContent = tp;
+  $("pageInChap").textContent = "CH " + (S.c + 1) + " · PAGE " + (S.p + 1) + "/" + inChap;
+  $("progressBar").style.width = (gp / tp * 100).toFixed(2) + "%";
+  $("prevPage").disabled = (S.c === 0 && S.p === 0);
+  $("nextPage").disabled = (S.c === CHAPTERS.length - 1 && S.p === inChap - 1);
+
+  var next = S.c + 1;
+  var nx = $("nextCard");
+  if (next < CHAPTERS.length) {
+    nx.style.display = "";
+    $("nextTitle").textContent = CHAPTERS[next].no + " " + CHAPTERS[next].title;
+    $("nextDesc").textContent = CHAPTERS[next].paras[0];
+    $("nextThumb").style.visibility = "";
+    $("nextThumb").setAttribute("src", CHAPTERS[next].banner);
+  } else {
+    nx.style.display = "none";
+  }
+
+  var items = document.querySelectorAll(".chap-item");
+  for (var k = 0; k < items.length; k++) items[k].setAttribute("aria-current", k === S.c ? "true" : "false");
+
+  renderSettings();
+  applyReading();
+}
+
+function renderSettings() {
+  var fs = document.querySelectorAll("[data-fs]");
+  for (var i = 0; i < fs.length; i++) fs[i].setAttribute("aria-pressed", fs[i].getAttribute("data-fs") === S.fs ? "true" : "false");
+  var lh = document.querySelectorAll("[data-lh]");
+  for (var j = 0; j < lh.length; j++) lh[j].setAttribute("aria-pressed", lh[j].getAttribute("data-lh") === S.lh ? "true" : "false");
+  var w = document.querySelectorAll("[data-w]");
+  for (var m = 0; m < w.length; m++) w[m].setAttribute("aria-pressed", w[m].getAttribute("data-w") === S.w ? "true" : "false");
+}
+
+function applyReading() {
+  var r = $("reader");
+  r.style.setProperty("--rd-fs", FS[S.fs]);
+  r.style.setProperty("--rd-lh", LH[S.lh]);
+  r.style.maxWidth = WD[S.w];
+}
+
+/* ══════════ 翻页 ══════════ */
+function scrollToReader() {
+  var sec = $("reader");
+  var top = sec.getBoundingClientRect().top + window.pageYOffset - 108;
+  window.scrollTo({ top: top > 0 ? top : 0, behavior: "smooth" });
+}
+
+function goPrev() {
+  if (S.p > 0) { S.p--; render(true); return; }
+  if (S.c > 0) { S.c--; S.p = pagesOf(S.c) - 1; render(true); return; }
+  toast("已经是全书第一页了");
+}
+
+function goNext() {
+  if (S.p < pagesOf(S.c) - 1) { S.p++; render(true); return; }
+  if (S.c < CHAPTERS.length - 1) { S.c++; S.p = 0; render(true); return; }
+  toast("已经是全书最后一页了");
+}
+
+function jumpTo(c, p) {
+  S.c = c; S.p = p || 0;
+  render(true);
+  closeAll();
+  scrollToReader();
+}
+
+/* ══════════ 目录 ══════════ */
+function buildToc() {
+  var list = $("tocList");
+  var html = "";
+  for (var i = 0; i < CHAPTERS.length; i++) {
+    html += '<button class="chap-item" type="button" data-chap="' + i + '" aria-current="false">' +
+      '<span class="font-en text-[18px] c-muted">' + pad2(i + 1) + '</span>' +
+      '<span class="min-w-0"><span class="block font-disp text-[16px] c-ink truncate">' + CHAPTERS[i].title + '</span>' +
+      '<span class="block text-[12px] c-muted mt-1">' + CHAPTERS[i].no + ' · 约 ' + wordsOf(i) + ' 字</span></span>' +
+      '<span class="mono text-[11px] c-muted whitespace-nowrap">' + pagesOf(i) + ' 页</span>' +
+      '</button>';
+  }
+  list.innerHTML = html;
+  var items = list.querySelectorAll("[data-chap]");
+  for (var k = 0; k < items.length; k++) {
+    items[k].addEventListener("click", function () {
+      jumpTo(Number(this.getAttribute("data-chap")), 0);
+    });
+  }
+}
+
+/* ══════════ 抽屉 ══════════ */
+function openDrawer(id, btnId) {
+  closeAll();
+  $(id).classList.add("open");
+  $("scrim").classList.add("open");
+  var b = $(btnId);
+  if (b) b.setAttribute("aria-expanded", "true");
+}
+
+function closeAll() {
+  var ids = ["tocDrawer", "setDrawer"];
+  for (var i = 0; i < ids.length; i++) { var el = $(ids[i]); if (el) el.classList.remove("open"); }
+  $("scrim").classList.remove("open");
+  var btns = ["btnToc", "btnSet"];
+  for (var j = 0; j < btns.length; j++) { var b = $(btns[j]); if (b) b.setAttribute("aria-expanded", "false"); }
+}
+
+/* ══════════ 轻提示 ══════════ */
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1900);
+}
+
+/* ══════════ 事件绑定 ══════════ */
+function bind() {
+  $("prevPage").addEventListener("click", function () { goPrev(); scrollToReader(); });
+  $("nextPage").addEventListener("click", function () { goNext(); scrollToReader(); });
+  $("btnNextChap").addEventListener("click", function () { if (S.c < CHAPTERS.length - 1) jumpTo(S.c + 1, 0); });
+
+  $("btnToc").addEventListener("click", function () { openDrawer("tocDrawer", "btnToc"); });
+  $("btnSet").addEventListener("click", function () { openDrawer("setDrawer", "btnSet"); });
+  $("btnTocClose").addEventListener("click", closeAll);
+  $("btnSetClose").addEventListener("click", closeAll);
+  $("scrim").addEventListener("click", closeAll);
+  $("btnRestart").addEventListener("click", function () { jumpTo(0, 0); toast("已回到第一章"); });
+
+  $("btnLike").addEventListener("click", function () {
+    S.liked = !S.liked;
+    this.setAttribute("aria-pressed", S.liked ? "true" : "false");
+    $("likeCount").textContent = S.liked ? "12.5k" : "12.4k";
+    toast(S.liked ? "已点赞，谢谢支持" : "已取消点赞");
+  });
+
+  $("btnFav").addEventListener("click", function () {
+    S.faved = !S.faved;
+    this.setAttribute("aria-pressed", S.faved ? "true" : "false");
+    $("favCount").textContent = String(S.faved ? 8322 : 8321);
+    toast(S.faved ? "已收藏本章" : "已取消收藏");
+  });
+
+  $("btnBoost").addEventListener("click", function () {
+    S.boosted++;
+    $("boostCount").textContent = String(S.boosted);
+    toast("已催更一次，作者收到啦");
+  });
+
+  $("btnTip").addEventListener("click", function () { toast("打赏通道已开启，感谢支持作者"); });
+  $("btnBook").addEventListener("click", function () { toast("已切换到作品页，可在书架中查看"); });
+
+  $("btnFollow").addEventListener("click", function () {
+    S.followed = !S.followed;
+    this.setAttribute("aria-pressed", S.followed ? "true" : "false");
+    this.textContent = S.followed ? "✓ 已追更" : "＋ 追更本书";
+    toast(S.followed ? "已加入追更列表" : "已取消追更");
+  });
+
+  var fsBtns = document.querySelectorAll("[data-fs]");
+  for (var i = 0; i < fsBtns.length; i++) {
+    fsBtns[i].addEventListener("click", function () { S.fs = this.getAttribute("data-fs"); renderSettings(); applyReading(); });
+  }
+  var lhBtns = document.querySelectorAll("[data-lh]");
+  for (var j = 0; j < lhBtns.length; j++) {
+    lhBtns[j].addEventListener("click", function () { S.lh = this.getAttribute("data-lh"); renderSettings(); applyReading(); });
+  }
+  var wBtns = document.querySelectorAll("[data-w]");
+  for (var m = 0; m < wBtns.length; m++) {
+    wBtns[m].addEventListener("click", function () { S.w = this.getAttribute("data-w"); renderSettings(); applyReading(); });
+  }
+  $("btnReset").addEventListener("click", function () { S.fs = "md"; S.lh = "mid"; S.w = "narrow"; renderSettings(); applyReading(); toast("已恢复默认版式"); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeAll(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); goPrev(); scrollToReader(); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); goNext(); scrollToReader(); }
+  });
+
+  window.addEventListener("scroll", function () {
+    $("toTop").classList.toggle("show", window.pageYOffset > 460);
+  }, { passive: true });
+  $("toTop").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+}
+
+/* ══════════ 启动 ══════════ */
+buildToc();
+$("statWords").textContent = totalWords();
+$("statChaps").textContent = CHAPTERS.length;
+$("tocPages").textContent = totalPages();
+$("tocWords").textContent = totalWords();
+render(false);
+bind();
+
+</script>
+
+</body>
+</html>
